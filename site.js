@@ -24,16 +24,28 @@
   const mobileNav = matchMedia('(max-width: 820px)');
   const motion = one('.motion'), setting = one('.motion-setting');
   const chapters = all('nav a').map(link => [link, one(link.hash)]);
-  const swatches = [[19,60,103],[108,49,21],[10,75,65],[77,33,96]];
+  const viewport = document.createElement('div');
+  viewport.className = 'viewport-size';
+  document.body.append(viewport);
+  const stage = one('.stage'), work = one('#work'), school = one('#education');
+  const heroCopy = one('.hero-copy'), sphere = one('.sphere');
+  const slideArt = all('.art img'), captions = all('.project-text');
+  const sections = [opening, work, projects, school, one('#recognition'), one('#press'), keynote, one('#words'), footer];
+  const geometry = new Map();
+  const swatches = ['#133c67', '#6c3115', '#155446', '#4d2160'];
   let enhanced = false, pinned = false, rolling = false, pending = 0, current = -1;
-  let stageH, railH, stride, viewH;
+  let stageH, railH, stride, viewH, viewW, navH, activeLink;
+  let measureNeeded = true, lastEntry, lastPos, lastHeroY, lastStarSize;
   stack.at(-1).classList.add('front');
   root.classList.add('js');
 
   // A separate layer keeps the stars stationary while the camera approaches Earth.
   function drawStars() {
     const w = intro.clientWidth, h = intro.clientHeight;
-    const d = Math.min(devicePixelRatio,2);
+    const d = Math.min(devicePixelRatio,1.25);
+    const size = [w,h,d,pinned].join('/');
+    if (lastStarSize===size) return;
+    lastStarSize = size;
     stars.width = w*d;
     stars.height = h*d;
     const g = stars.getContext('2d');
@@ -42,7 +54,7 @@
     const style = getComputedStyle(planet);
     const centerX = w * parseFloat(style.getPropertyValue('--x')) / 100;
     const centerY = h * parseFloat(style.getPropertyValue('--y')) / 100;
-    const scale = one('.sphere').clientWidth / 1.5;
+    const scale = sphere.clientWidth / 1.5;
     let seed = 4517;
     const random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296);
     for (let i=0;i<w*h/780;i++) {
@@ -64,129 +76,162 @@
     }
   }
 
+  // Only font, viewport or content size changes invalidate document positions.
+  // Scrolling itself needs just scrollY and never forces a layout read.
+  function measure(y) {
+    for (const node of sections) {
+      // The keynote link is scaled on entry. Read its untransformed parent.
+      const rect = node === keynote
+        ? {top: keynote.parentElement.getBoundingClientRect().top, height: keynote.offsetHeight}
+        : node.getBoundingClientRect();
+      geometry.set(node, {top: rect.top + y, height: rect.height, bottom: rect.top + rect.height + y});
+    }
+    navH = mast.offsetHeight;
+    stageH = stage.clientHeight;
+    railH = projects.offsetHeight - showcase.offsetHeight;
+    stride = slides[0].offsetWidth + Math.min(72,viewW*.04);
+    lastPos = lastEntry = lastHeroY = undefined;
+    measureNeeded = false;
+  }
+  function invalidate() {
+    measureNeeded = true;
+    queue();
+  }
   function layout() {
-    viewH = innerHeight;
-    pinned = enhanced && viewH >= 660 && innerWidth >= 340;
+    viewH = viewport.clientHeight;
+    viewW = viewport.clientWidth;
+    const fits = enhanced && viewH >= 650 && viewW >= 340;
+    pinned = fits && viewH >= 660;
+    rolling = fits;
     root.classList.toggle('pinned', pinned);
-    // Zoom, larger type and short windows must never trap content in a pin.
-    if (pinned && (one('.hero-copy').offsetHeight > intro.clientHeight - mast.offsetHeight - base.offsetHeight - 60 ||
+    root.classList.toggle('rolling', rolling);
+    rail.style.removeProperty('--text-h');
+
+    // Large type and short windows get normal document flow instead of clipping.
+    if (pinned && (heroCopy.offsetHeight > intro.clientHeight - mast.offsetHeight - base.offsetHeight - 60 ||
         storyCopy.offsetHeight > intro.clientHeight - mast.offsetHeight - 70)) {
       pinned = false;
       root.classList.remove('pinned');
     }
-    stageH = one('.stage').clientHeight;
-    drawStars();
-
-    rolling = enhanced && viewH >= 650 && innerWidth >= 340;
-    root.classList.toggle('rolling', rolling);
-    rail.style.removeProperty('--text-h');
+    if (!pinned) {
+      for (const el of [first,last,tagline,actions,base,stars,planet,marker,story,storyCopy,storyImg]) {
+        el.removeAttribute('style');
+      }
+      actions.inert = motion.inert = false;
+      root.classList.remove('past-opening');
+    }
     if (rolling) {
-      const height = Math.max(...all('.project-text').map(el => el.offsetHeight));
+      const height = Math.max(...captions.map(el => el.offsetHeight));
       rail.style.setProperty('--text-h', height+'px');
       if (one('.art').clientHeight < 155 || showcase.scrollHeight > showcase.clientHeight+2) {
         rolling = false;
         root.classList.remove('rolling');
       }
     }
-    stride = slides[0].offsetWidth + Math.min(72,innerWidth*.04);
-    railH = projects.offsetHeight-showcase.offsetHeight;
     if (!rolling) {
-      for (const node of [...slides,...all('.art img'),...all('.project-text'),showcase,heading]) node.removeAttribute('style');
+      for (const el of [...slides,...slideArt,...captions,showcase,heading,bar]) el.removeAttribute('style');
     }
+    drawStars();
     current = -1;
-    paint();
+    measureNeeded = true;
+    queue();
   }
 
-  function move(node, transform, opacity = 1) {
-    node.style.transform = transform;
-    node.style.opacity = opacity;
+  function move(node, transform, opacity) {
+    if (node.style.transform !== transform) node.style.transform = transform;
+    if (opacity !== undefined) node.style.opacity = opacity;
   }
 
   function hero(y) {
-    const progress = pinned ? clamp(y/(opening.clientHeight-stageH)) : 0;
-    window.orbit?.(enhanced && !document.hidden && y < intro.clientHeight && progress < .77, step(.01,.87,progress));
-    if (y > opening.offsetHeight + 100 && actions.inert === pinned) return;
-
-    // The two baselines separate, the horizon rolls, then a tilted photograph
-    // moves through the camera plane and takes over the whole viewport.
+    if (!pinned) return;
+    const {height} = geometry.get(opening);
+    const position = Math.min(height, Math.max(0,y));
+    if (lastHeroY === position) return;
+    lastHeroY = position;
+    root.classList.toggle('past-opening', position === height);
+    const progress = clamp(position/(height-stageH));
     const leave = step(0,.49,progress), pan = step(0,.9,progress);
     const photo = step(.17,.83,progress), words = step(.53,.87,progress);
-    const release = pinned ? step(0,stageH,y-(opening.clientHeight-stageH)) : 0;
+    const release = step(height-stageH,height,position);
+
+    // Pan and rotate a pre-rendered Earth. The star field has its own depth.
     move(first, `translate3d(${-44*leave}vw,${-27*leave}svh,0) rotate(${-7*leave}deg)`, 1-step(.13,.46,progress));
     move(last, `translate3d(${36*leave}vw,${-10*leave}svh,0) scale(${1+leave*.52})`,1-step(.12,.4,progress));
     move(tagline, `translate3d(0,${leave*13}svh,0)`,1-step(.03,.31,progress));
     move(actions, `translate3d(0,${leave*19}svh,0)`,1-step(.02,.29,progress));
     move(base, `translate3d(0,${leave*15}svh,0)`,1-step(0,.21,progress));
     move(stars,`translateY(${-pan*10}%) scale(${1+pan*.15})`,1-photo);
-    move(planet,`translate3d(${-pan*22}vw,${-pan*18}svh,0) rotate(${-pan*29}deg) scale(${1+1.75*pan})`);
+    move(planet,`translate3d(${-pan*21}vw,${-pan*16}svh,0) rotate(${-pan*27}deg) scale(${1+.88*pan})`,1-step(.73,.83,progress));
     marker.style.opacity = 1-step(.01,.22,progress);
-    actions.inert = pinned && progress > .24;
-    one('.instruments').inert = pinned && progress > .18;
-    story.style.pointerEvents = pinned && progress < .8 ? 'none' : '';
-    if (!pinned) {
-      [story,storyCopy,storyImg].forEach(el => el.removeAttribute('style'));
-      return;
-    }
+    if (actions.inert !== (progress > .24)) actions.inert = progress > .24;
+    if (motion.inert !== (progress > .18)) motion.inert = progress > .18;
+    story.style.pointerEvents = progress < .8 ? 'none' : '';
     const t = 1-photo;
     move(story, `translate3d(${-32*t}vw,${106*t}svh,${-580*t}px) rotateZ(${-16*t}deg) rotateY(${28*t}deg) scale(${1-.58*t})`);
-    story.style.borderRadius = (46*t)+'px';
-    move(storyImg, `translateY(${release*16}%) scale(${1.025+(.32*t)+release*.3})`);
+    move(storyImg, `translateY(${release*9}%) scale(${1+(.24*t)+release*.18})`);
     move(storyCopy, `translate3d(${(1-words)*32}%,${(1-words)*56+release*28}%,0)`,words);
   }
 
-  // The rail follows native vertical scroll. Each panel eases into its own
-  // resting position. The gap between panels is traversed in perspective.
-  function panelPosition(fraction) {
-    const raw = clamp(fraction)*(slides.length-1);
-    const start = Math.floor(raw);
-    return start + step(.17,.83,raw-start);
-  }
-
-  function paintRail(rect) {
-    const entered = step(viewH,0,rect.top);
-    const pos = panelPosition(-rect.top / railH);
-    const index = Math.round(pos);
-    const firstColor = swatches[Math.floor(pos)], nextColor = swatches[Math.ceil(pos)];
-    const color = firstColor.map((c,i) => Math.round(c+(nextColor[i]-c)*(pos%1)));
-    showcase.style.setProperty('--glow', 'rgb('+color.join(' ')+')');
-    showcase.style.clipPath = entered===1 ? '' : `inset(0 ${(1-entered)*11}% round ${(1-entered)*64}px)`;
-    move(heading, `translateX(${(entered-1)*53}vw)`);
+  function paintRail(top) {
+    const entered = step(viewH,0,top);
+    const pos = panelPosition(-top/railH);
+    if (entered === lastEntry && pos === lastPos) return;
+    if (entered !== lastEntry) {
+      // Clear the transform at rest so the sticky panel retains native focus behavior.
+      showcase.style.transform = entered === 1 ? '' : `scale(${.82+.18*entered})`;
+      move(heading, `translateX(${(entered-1)*53}vw)`);
+      lastEntry = entered;
+    }
+    lastPos = pos;
     slides.forEach((el,i)=>{
       const offset = i - pos;
       const side = Math.min(Math.abs(offset),1.4);
       const x = offset * stride, lift = (1-entered)*32;
-      move(el, `translate3d(${x}px,${side*8+lift}%,${-side*185}px)
-        rotateY(${offset*-19}deg) rotateZ(${offset*8 + (1-entered)*13}deg)`,1-.51*step(.32,1.15,side));
-      move(one('.art img',el),`scale(${1.035+side*.15}) translateX(${offset*-4}%)`);
-      move(one('.project-text',el),`translateY(${side*12}px)`,1-step(.21,.62,side));
+      move(el, `translate3d(${x}px,${side*8+lift}%,${-side*185}px) rotateY(${offset*-19}deg) rotateZ(${offset*8 + (1-entered)*13}deg)`,1-.51*step(.32,1.15,side));
+      move(captions[i],`translateY(${side*12}px)`,1-step(.21,.62,side));
     });
     bar.style.transform = 'scaleX('+((pos+1)/slides.length)+')';
+    const index = Math.round(pos);
     if (index===current) return;
     current = index;
+    showcase.style.setProperty('--glow', swatches[index]);
     count.textContent = '0'+(index+1)+' / 0'+slides.length;
     status.textContent = 'Project '+(index+1)+' of '+slides.length+'. '+one('h3',slides[index]).textContent;
     back.setAttribute('aria-disabled',String(index===0));
     forward.setAttribute('aria-disabled',String(index===slides.length-1));
   }
 
+  // The rail advances with native scrolling, with a short hold on each project.
+  function panelPosition(fraction) {
+    const raw = clamp(fraction)*(slides.length-1);
+    const start = Math.floor(raw);
+    return start + step(.17,.83,raw-start);
+  }
+
   function paint() {
     pending = 0;
     const y = scrollY;
-    const rect = projects.getBoundingClientRect();
-    const selected = chapters.filter(([,target]) => target.getBoundingClientRect().top <= mast.offsetHeight + 28).pop();
-    root.classList.toggle('scrolled', y>32);
-    for (const [link] of chapters) {
-      if (link===selected?.[0]) link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
+    if (measureNeeded) measure(y);
+    const visible = box => box.top < y+viewH && box.bottom > y;
+    let selected;
+    for (const [link,target] of chapters) {
+      if (geometry.get(target).top <= y + navH + 28) selected = link;
     }
-    hero(y);
-    if (rolling && rect.top < viewH && rect.bottom > -50) paintRail(rect);
+    root.classList.toggle('scrolled', y>32);
+    if (activeLink !== selected) {
+      activeLink?.removeAttribute('aria-current');
+      selected?.setAttribute('aria-current','location');
+      activeLink = selected;
+    }
     if (!enhanced) return;
+    hero(y);
+    const gallery = geometry.get(projects);
+    if (rolling && visible(gallery)) paintRail(gallery.top-y);
 
-    const work = one('#work').getBoundingClientRect();
-    if (work.top < viewH && work.bottom > 0) {
-      const p = step(viewH,-work.height*.18,work.top);
-      const fan = step(0,work.height-viewH*.42,-work.top);
+    const jobs = geometry.get(work);
+    if (visible(jobs)) {
+      const p = step(viewH,-jobs.height*.18,jobs.top-y);
+      const fan = step(0,jobs.height-viewH*.42,y-jobs.top);
       stack.forEach((img,i)=>{
         const side = i-1;
         const spin = [-11-12*fan,9+12*fan,-5+9*fan][i];
@@ -194,22 +239,22 @@
           rotate(${spin + (1-p)*side*20}deg) rotateY(${(1-p)*side*35}deg)`);
       });
     }
-    const school = one('#education').getBoundingClientRect();
-    if (school.top < viewH && school.bottom>0) {
-      const p = step(viewH,0,school.top);
-      const spread = step(viewH,-school.height,school.top);
+    const study = geometry.get(school);
+    if (visible(study)) {
+      const p = step(viewH,0,study.top-y);
+      const spread = step(viewH,-study.height,study.top-y);
       move(photos[0],`translate(-${(1-p)*74}%,${(1-p)*37}%) rotate(${-15+spread*18}deg)`);
       move(photos[1],`translate(${(1-p)*65}%,${(1-p)*85 - spread*16}%) rotate(${21-spread*23}deg)`);
     }
-    const shot = keynote.getBoundingClientRect();
-    if (shot.top < viewH && shot.bottom>0) {
-      const zoom = step(viewH,0,shot.top);
-      const travel = step(viewH,-shot.height,shot.top);
-      keynote.style.clipPath = `inset(0 ${15*(1-zoom)}% round ${64*(1-zoom)}px)`;
+    const shot = geometry.get(keynote);
+    if (visible(shot)) {
+      const zoom = step(viewH,0,shot.top-y);
+      const travel = step(viewH,-shot.height,shot.top-y);
+      move(keynote,`scale(${.84+.16*zoom})`);
       move(speech,`scale(${1.33-zoom*.22}) translateY(${(travel-.46)*9}%)`);
     }
-    const end = footer.getBoundingClientRect();
-    if (end.top < viewH) footer.style.setProperty('--rise',(39-24*step(viewH,0,end.top))+'%');
+    const end = geometry.get(footer);
+    if (visible(end)) footer.style.setProperty('--rise',(39-24*step(viewH,0,end.top-y))+'%');
   }
 
   function queue() {
@@ -217,7 +262,7 @@
   }
   function choose(index) {
     if (index < 0 || index >= slides.length || !rolling) return;
-    scrollTo({top: scrollY + projects.getBoundingClientRect().top + railH*index/(slides.length-1), behavior:'smooth'});
+    scrollTo({top: geometry.get(projects).top + railH*index/(slides.length-1), behavior:'smooth'});
   }
   back.onclick = () => choose(current-1);
   forward.onclick = () => choose(current+1);
@@ -255,7 +300,7 @@
     if (keepPosition && reference) {
       const delta = reference.getBoundingClientRect().top - (reference===projects ? 0 : top);
       scrollBy({top:delta,behavior:'instant'});
-      paint();
+      queue();
     }
   }
   function setMenu(open) {
@@ -292,7 +337,17 @@
   systemMotion.addEventListener('change', () => setMotion(!systemMotion.matches,true));
   addEventListener('scroll',queue,{passive:true});
   document.addEventListener('visibilitychange',queue);
-  addEventListener('resize',layout);
+  // The browser bar on mobile can resize the visual viewport throughout a swipe.
+  // Only resize the scenes when the CSS viewport they use changes size.
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (viewport.clientHeight!==viewH || viewport.clientWidth!==viewW) layout();
+    }).observe(viewport);
+    const content = new ResizeObserver(invalidate);
+    for (const node of sections) content.observe(node);
+  } else {
+    addEventListener('resize',layout);
+  }
   addEventListener('pageshow',queue);
   document.fonts.ready.then(layout);
   setMotion(!systemMotion.matches);
@@ -312,14 +367,18 @@
     }
     queue();
   };
-  for (const image of all('.art')) {
-    image.addEventListener('pointermove',e=>{
-      if (!enhanced || e.pointerType !== 'mouse') return;
-      const bounds = image.getBoundingClientRect();
-      image.style.setProperty('--rx', (4 - 8*(e.clientY-bounds.top)/bounds.height)+'deg');
-      image.style.setProperty('--ry', (-5 + 10*(e.clientX-bounds.left)/bounds.width)+'deg');
+  // Don't read the transformed card's bounding box on every pointer event.
+  for (const art of all('.art')) {
+    let box;
+    art.addEventListener('pointerenter', e => {
+      if (enhanced && e.pointerType === 'mouse') box = art.getBoundingClientRect();
     });
-    image.addEventListener('pointerleave', ()=>image.removeAttribute('style'));
+    art.addEventListener('pointermove', e => {
+      if (!enhanced || !box || e.pointerType !== 'mouse') return;
+      art.style.setProperty('--rx', (4 - 8*clamp((e.clientY-box.top)/box.height))+'deg');
+      art.style.setProperty('--ry', (-5 + 10*clamp((e.clientX-box.left)/box.width))+'deg');
+    });
+    art.addEventListener('pointerleave', () => {box = null; art.removeAttribute('style')});
   }
   const roles = all('.roles details'), expand = one('.all-roles');
   expand.onclick = () => {
@@ -328,7 +387,7 @@
   };
   for (const role of roles) role.ontoggle = () => {
     expand.textContent = roles.every(el=>el.open) ? 'Collapse all' : 'Expand all';
-    queue();
+    invalidate();
   };
   // Only the arrival uses time-based motion. Scrolling takes over immediately.
   if (enhanced && !location.hash && scrollY===0) {
@@ -352,6 +411,7 @@
   function showQuote(offset) {
     quote = (quote + offset + quotes.length) % quotes.length;
     quotes.forEach((el,i)=>{el.hidden = i!==quote});
+    invalidate();
   }
   one('#words .next').onclick = () => showQuote(1);
   one('#words .prev').onclick = () => showQuote(-1);
@@ -378,47 +438,4 @@
     copyTimer = setTimeout(()=>{note.textContent=''},2200);
   };
 
-  // Opt-in, locally synthesized pad. No audio resources or autoplay.
-  const sound = one('.sound');
-  let audio, volume, playing = false, suspendTimer;
-  function pad() {
-    audio = new AudioContext();
-    volume = audio.createGain();
-    volume.gain.value = 0;
-    volume.connect(audio.destination);
-    [110,164.81,220.3,246.94,329.63,440,554.37].forEach((hz,i)=>{
-      const tone = audio.createOscillator(), level = audio.createGain();
-      const swell = audio.createOscillator(), depth = audio.createGain();
-      tone.frequency.value = hz;
-      level.gain.value = .06/(i+1);
-      depth.gain.value = level.gain.value*.84;
-      swell.frequency.value = .035 + i*.011;
-      swell.connect(depth).connect(level.gain);
-      tone.connect(level).connect(volume);
-      tone.start();
-      swell.start();
-    });
-  }
-  one('.mute').onclick = () => {
-    if (playing) sound.click();
-    (mobileNav.matches ? menu : one('summary',more)).focus();
-    setMenu(false);
-  };
-  if (!window.AudioContext) sound.hidden = true;
-  sound.onclick = async () => {
-    if (!audio) pad();
-    playing = !playing;
-    clearTimeout(suspendTimer);
-    if (playing) await audio.resume();
-    volume.gain.setTargetAtTime(playing ? .42 : 0, audio.currentTime,playing ? .46 : .07);
-    if (!playing) suspendTimer = setTimeout(()=>audio.suspend(),450);
-    sound.setAttribute('aria-pressed',String(playing));
-    one('.sound-state').textContent = playing ? 'Sound on' : 'Sound off';
-    one('.mute').hidden = !playing;
-  };
-  document.addEventListener('visibilitychange',()=>{
-    if (!playing) return;
-    if (document.hidden) audio.suspend();
-    else audio.resume();
-  });
 })();

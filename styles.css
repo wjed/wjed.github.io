@@ -1,12 +1,13 @@
 @font-face {
   font-family: Inter;
-  src: url("fonts/InterVariable.woff2") format("woff2");
+  src: url("fonts/Inter-Latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 :root {
   --space: #030407;
+  --orbit: url("assets/orbit.webp");
   --paper: #f7f7f5;
   --ink: #101114;
   --gray: #575a61;
@@ -69,7 +70,7 @@ html:not(.js) .js-only, [hidden] {display: none !important}
 .mast-inner {height: var(--header); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: .96rem}
 .mast::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: rgb(5 6 8 / 86%); backdrop-filter: blur(22px);
+  background: #07080afa;
   border-bottom: 1px solid #ffffff1f; opacity: 0;
 }
 .enhanced .mast::before {transition: opacity .3s}
@@ -94,7 +95,12 @@ nav [aria-current] {text-decoration: underline; text-underline-offset: 6px}
 .contact-link {justify-self: end; min-height: 45px; padding-inline: 1.35em; gap: .85em}
 .menu-button {display: none}
 
-/* The scene and its still share a fixed geographic registration point. */
+/* Match the browser’s small viewport, even while a phone toolbar moves. */
+.viewport-size {position: fixed; top: 0; left: 0; width: 100%; height: 100svh; visibility: hidden; pointer-events: none}
+@media (max-width: 680px) {
+  :root {--orbit: url("assets/orbit-mobile.webp")}
+}
+/* Hold DC at the center of the pre-rendered sphere as it moves. */
 .opening {position: relative; z-index: 1}
 .stage, #about, .story {position: relative}
 .stage {isolation: isolate; overflow: clip}
@@ -105,12 +111,9 @@ nav [aria-current] {text-decoration: underline; text-underline-offset: 6px}
 .sphere, .location {position: absolute; left: var(--x); top: var(--y)}
 .sphere {
   width: var(--size); aspect-ratio: 1; transform: translate(-50%, -50%);
-  background: url("assets/horizon.webp") center / cover;
-  mask-image: radial-gradient(ellipse closest-side, black 76%, transparent 100%);
+  background: var(--orbit) center / cover;
 }
-#earth {display: block; width: 100%; height: 100%; opacity: 0}
-.enhanced #earth.ready {opacity: 1; transition: opacity .7s}
-#stars {width: 100%; height: 100%; mix-blend-mode: screen}
+#stars {width: 100%; height: 100%;}
 #about::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(to top,var(--space),transparent 18%),
@@ -124,7 +127,7 @@ nav [aria-current] {text-decoration: underline; text-underline-offset: 6px}
   background: white; box-shadow: 0 0 18px 6px #6ab0ff,0 0 24px 9px #006bffb3;
 }
 .location b::before, .location b::after {content: ""; inset: -9px; border: 1px solid #fff9}
-.enhanced .location b::after {animation: signal 3s ease-out infinite}
+.enhanced:not(.scrolled) .location b::after {animation: signal 3s ease-out infinite}
 .location span {position: absolute; left: 61px; top: 29px; white-space: nowrap; text-shadow: 0 1px 4px black, 0 0 10px #000}
 .location span::before {content:""; position: absolute; width: 44px; height: 1px; right: calc(100% + 10px); top: .64em; background: #fffc; transform: rotate(37deg); transform-origin: right}
 .location time {display: block; color: #e0e5ef; font-variant-numeric: tabular-nums; font-size: .83rem; font-weight: 440; margin-top: 2px}
@@ -138,34 +141,25 @@ h1 span {display: block; transform-origin: 0 70%}
 .actions {display: flex; align-items: center; gap: 2rem; margin-top: clamp(30px, 5svh, 58px)}
 .hero-base, .end {position: absolute; bottom: clamp(25px,4svh,55px); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px}
 .hero-base {color: #e1e3e8; font-size: .9rem}
-.hero-base p,.instruments,.sound,.wave {display: flex; align-items: center}
-.hero-base p, .sound {gap: .7rem}
+.hero-base p {display: flex; align-items: center; gap: .7rem}
 .hero-base p svg {width: 21px; height: 21px; stroke-width: 1.55}
-.instruments {gap: 1.5rem}
-.sound {min-height: 44px}
-.wave {gap: 3px}
-.wave i {width: 1.6px; height: 8px; background: currentColor; border-radius: 2px}
-.wave i:nth-child(2){height: 16px; animation-delay: -.32s !important}
-.wave i:nth-child(3){height: 11px; animation-delay: -.57s !important}
-.wave i:nth-child(4){height: 19px; animation-delay: -.91s !important}
-.enhanced .sound[aria-pressed="true"] i {animation: oscillate .66s alternate infinite}
-@keyframes oscillate {to {transform: scaleY(.31)}}
 .motion {width: 44px; height: 44px}
 .motion span {width: 10px; height: 13px; border-inline: 3px solid}
 html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0; border-left: 11px solid; margin-left: 3px}
 
 .story {background: var(--space); overflow: hidden; isolation: isolate}
 .story picture, .story picture::after {position: absolute; inset: 0}
-.story picture {z-index: -1; overflow: hidden}
-.story img {height: 100%; object-position: 50% 23%}
-.story picture::after {content: ""; background: linear-gradient(90deg, transparent 25%, #020408b3 65%, #030407e0)}
-.story-copy {width: 42%; margin-left: auto}
+.story picture {z-index: -1; overflow: hidden; top: var(--header)}
+.story img {height: 100%; object-position: 50% 0%}
+.story picture::after {content: ""; background: linear-gradient(90deg, transparent 28%, #02040835 43%, #020408cc 64%, #030407ed)}
+.story-copy {width: 41%; margin-left: auto}
 .story h2 {font-size: min(9vw,15svh); line-height: .97; letter-spacing: -.042em}
 .story p {font-size: clamp(1.05rem,1.68vw,1.75rem); margin-top: 2rem; max-width: 32ch; line-height: 1.46}
 .pinned .opening {height: 243svh}
 .pinned .stage {position: sticky; top: 0; height: 100svh; perspective: 1400px}
 .pinned :is(#about,.story) {position: absolute; inset: 0; min-height: 0}
 .pinned .story {transform-origin: 55% 50%}
+.pinned:not(.past-opening) :is(.planet, .story, .story img) {will-change: transform}
 .pinned .story-copy {transform-origin: left}
 
 /* Paper sections */
@@ -220,19 +214,31 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .rail article {min-width: 0}
 .art {overflow: hidden; border-radius: 16px; background: black}
 .art img {height: 100%}
+.rack {aspect-ratio: 3/2}
+.rack img {object-position: center 33%}
+.rolling .rack {aspect-ratio: auto}
 .project-text {margin-top: 1.65rem}
 .project-text h3 {margin: .45em 0}
 .meta span {white-space: nowrap}
-.enhanced .rail .art {transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition: transform .44s var(--ease)}
+@media (hover: hover) and (pointer: fine) {
+  .enhanced .rail .art {transition: transform .44s var(--ease)}
+  .enhanced .rail .art:hover {transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+}
 .project-text p {color: var(--silver); font-size: clamp(1rem,1.2vw,1.35rem); max-width: 68ch}
 .project-text .meta {font-size: clamp(.875rem,1.025vw,1.05rem)}
 .rail-controls, .rail-progress {display: none}
 .rolling #projects {height: 395svh}
 .rolling .showcase {
+  transform-origin: 50% 0;
   position: sticky; top: 0; height: 100svh;
   padding-block: calc(var(--header) + 2svh) 8svh;
-  background: radial-gradient(ellipse closest-side at 50% 43%, var(--glow,#0f2339), transparent 99%),var(--space);
+  isolation: isolate;
   display: flex; flex-direction: column; justify-content: space-between; gap: 3.5svh;
+}
+/* The glow is static while a card crosses the screen. */
+.rolling .showcase::before {
+  content: ""; position: absolute; inset: 4% 8% 14%; z-index: -1;
+  background: radial-gradient(ellipse closest-side, var(--glow, #133c67), transparent);
 }
 .rolling .project-heading {margin-bottom: 0}
 .rolling .project-heading h2 {font-size: min(5vw,8svh)}
@@ -244,9 +250,10 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .rolling .rail article {
   position: absolute; width: min(55%,88svh,1040px); height: 100%;
   display: flex; flex-direction: column;
-  transform-origin: center 36%; will-change: transform; backface-visibility: hidden;
+  transform-origin: center 36%; backface-visibility: hidden;
+  will-change: transform, opacity;
 }
-.rolling .art {flex: 1; min-height: 0; border-radius: clamp(10px,1.4vw,28px); box-shadow: 0 20px 90px #0005}
+.rolling .art {flex: 1; min-height: 0; border-radius: clamp(10px,1.4vw,28px); box-shadow: 0 12px 28px #0003}
 .rolling .project-text {margin-top: 2.6svh; min-height: var(--text-h)}
 .rolling .project-text h3 {font-size: clamp(1.4rem,min(2.5vw,3.75svh),2.85rem); margin: .33em 0}
 .rolling .project-text p:not(.meta) {font-size: clamp(1rem, min(1.31vw,2svh),1.35rem); line-height: 1.45}
@@ -261,6 +268,7 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .degrees article:last-child {padding-bottom: 0}
 .degrees h3 {margin-bottom: .55em}
 .degrees .meta {margin-bottom: 1rem}
+.awards-heading img {width: 89%; margin: 18% auto 0; border-radius: 15px; transform: rotate(-4deg)}
 .awards {list-style: none; padding: 0}
 .awards li {font-size: clamp(1.17rem,1.65vw,1.75rem); font-weight: 500; letter-spacing: -.035em; padding-block: 1.25rem}
 .awards span {display: block; margin-top: .35em; font-size: clamp(.98rem,1.1vw,1.25rem); font-weight: 420; letter-spacing: -.01em}
@@ -271,10 +279,16 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .keynote:focus-visible .watch {outline: 3px solid #529fff; outline-offset: 6px}
 .keynote h2 {font-size: min(9vw,17svh); line-height: .96; letter-spacing: -.042em}
 .watch {display: flex; width: fit-content; margin-top: 3rem; align-items: center; gap: 1.2rem; font-size: clamp(1rem,1.34vw,1.45rem); font-weight: 520}
-.watch .circle {width: 58px; height: 58px; background: #ffffff14; backdrop-filter: blur(12px)}
+.watch .circle {width: 58px; height: 58px; background: #11141caa}
 .watch small {display: block; font-weight: 425; color: #e2e5eb; margin-top: .2em}
-.press-links a {padding-block: 2.2rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 28% 1fr auto; gap: 2rem; align-items: center; font-size: clamp(1.22rem,1.88vw,2.05rem); letter-spacing: -.035em; line-height: 1.28}
-.press-links span {color: var(--silver); font-size: clamp(1rem,1.18vw,1.3rem); letter-spacing: -.016em}
+.press-grid {display: grid; grid-template-columns: minmax(0, .77fr) minmax(0, 1.23fr); gap: 8%; align-items: center; padding-top: 3rem}
+.press-grid figure {margin: 0}
+.press-grid img {border-radius: 15px}
+.press-grid figcaption {margin-top: 1em; font-size: clamp(1rem,1.24vw,1.35rem)}
+.press-grid span {display: block; color: var(--silver); font-size: clamp(.9rem,1vw,1.1rem); font-weight: 415; letter-spacing: -.012em}
+.press-links a {padding-block: 1.65rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: .42em 1.5em; align-items: center; font-size: clamp(1.22rem,1.74vw,2rem); letter-spacing: -.03em; line-height: 1.26}
+.press-links a:first-child {border-top: 1px solid var(--line)}
+.press-links svg {grid-column: 2; grid-row: 1/3}
 #words {padding-block: var(--pad)}
 .quote-head h2 {font-size: clamp(1.18rem,1.65vw,1.75rem); letter-spacing: -.035em; color: var(--silver)}
 blockquote {padding-top: clamp(42px,5vw,84px)}
@@ -284,7 +298,7 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
 #contact {display: grid; align-items: center; position: relative; isolation: isolate; min-height: max(640px,96svh); overflow: clip; scroll-margin-top: calc(-1 * var(--header))}
 #contact::before {
   content: ""; position: absolute; inset: -35% -20% -50%; z-index: -2;
-  background: url("assets/horizon.webp") center / cover no-repeat;
+  background: var(--orbit) center / cover no-repeat;
   transform: translateY(var(--rise,18%)) rotate(30deg);
 }
 #contact::after {content:""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg,var(--space),transparent 48%,#030407c9),linear-gradient(100deg,#030407dc,transparent)}
@@ -298,7 +312,7 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
 .end a {min-height: 44px}
 
 @media (hover: hover) {
-  nav > a:hover, .more summary:hover, .sound:hover, .all-roles:hover {opacity: .68}
+  nav > a:hover, .more summary:hover, .all-roles:hover {opacity: .68}
   .more :is(a,button):hover {background: #ffffff16}
   .pill:hover, .circle:enabled:hover, .keynote:hover .circle {color: var(--space); background: white}
   .primary:hover {background: #dfedff}
@@ -354,9 +368,9 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
   .roles {margin-top: 2rem}
   .school-photos {max-width: 440px; width: 86%; margin: 4.5rem auto 3.25rem}
   .awards {margin-top: 3rem}
-  .press-links a {grid-template-columns: 1fr auto; gap: .6em 1em}
-  .press-links span {grid-column: 1}
-  .press-links svg {grid-column: 2; grid-row: 1/3}
+  .awards-heading img {width: 84%; margin-top: 3rem; max-width: 390px}
+  .press-grid {grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 1rem}
+  .press-links a {gap: .6em 1em}
   .keynote h2 {font-size: 10vw}
 }
 @media (max-width: 680px), (max-aspect-ratio: 4/5) {
@@ -372,10 +386,9 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
   .location b {width: 8px; height: 8px; top: -4px; left: -4px}
   .location span {left: 31px; top: 17px}
   .hero-base {bottom: max(16px,3svh); font-size: .78rem; gap: .4rem}
-  .hero-base p {max-width: 23ch; gap: .58rem; line-height: 1.34}
-  .instruments {gap: .85rem}
+  .hero-base p {max-width: 30ch; gap: .58rem; line-height: 1.34}
   .story {align-items: end; min-height: max(650px, 95svh)}
-  .story img {object-position: 24% center}
+  .story img {object-position: 39% 0%}
   .story picture::after {background: linear-gradient(180deg, transparent 20%,#03040733 40%,#030407d9 69%,var(--space))}
   .story-copy {width: 100%; margin: 0 0 13svh}
   .story h2 {font-size: min(15vw,10svh)}
@@ -384,6 +397,7 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
   .story p {margin-top: 1.25rem; max-width: 40ch}
   .rail {grid-template-columns: 1fr}
   .rolling .rail article {width: 82%}
+  .rack img {object-position: center 41%}
   .rolling .project-heading h2 {font-size: clamp(1.75rem,7.4vw,3rem)}
   .rolling .showcase {padding-bottom: 10svh}
   .controls {gap: .55rem}
@@ -413,8 +427,6 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
   .actions {gap: 1.1rem; font-size: .875rem}
   .hero-copy p {font-size: 4.3vw}
   .primary {padding-inline: 1.15rem}
-  .sound-state {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
-  .sound {min-width: 40px; justify-content: center}
   .contact-link {padding-inline: 1rem}
   .hero-base {font-size: .76rem}
   .rolling .showcase {gap: 2.5svh; padding-bottom: 8svh}
@@ -436,11 +448,11 @@ blockquote span {display: block; color: var(--silver); font-size: .9em; font-wei
   .roles summary::after {content: "+"}
   .roles [open] summary::after {content: "−"}
   .mark {background: black; forced-color-adjust: none}
-  .motion span, .menu-button i, .wave i {background: ButtonText}
+  .motion span, .menu-button i {background: ButtonText}
 }
 @media print {
   * {color: black !important; background: white !important; transform: none !important; animation: none !important; position: static !important; opacity: 1 !important; clip-path: none !important}
-  .mast, .planet, .js-only, .controls, .art, .skip, .stack, .school-photos, .story picture, .keynote img, #stars, .actions, .end, .symbols, .rail-progress {display: none !important}
+  .mast, .planet, .js-only, .controls, .art, .skip, .stack, .school-photos, .awards-heading img, .press-grid figure, .story picture, .keynote img, #stars, .actions, .end, .symbols, .rail-progress {display: none !important}
   section, .opening, .stage, .rail, .hero-copy, .rail article, .showcase, .keynote, #contact, .frame, .paper, .roles, .story-copy {height: auto !important; min-height: 0 !important; width: 100% !important; padding: 0 !important; margin: 0 !important; display: block !important}
   h1,h2,h3, .story h2,.rolling .project-heading h2, .keynote h2, #contact h2 {font-size: 20pt !important; margin: 12pt 0}
   p, .email a, .press-links a, blockquote p {font-size: 11pt !important}
