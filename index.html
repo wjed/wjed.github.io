@@ -1,145 +1,327 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will Jedrzejczak: Applied AI for National Security</title>
-<meta name="description" content="Technical Program Manager at Scale AI, after internships at the FBI, AWS, HiddenLayer, Blue Sky Innovators and ManTech. Active TS/SCI with Full Scope Polygraph.">
-<meta property="og:title" content="Will Jedrzejczak">
-<meta property="og:description" content="Applied AI for national security at Scale AI, after internships at the FBI, AWS and HiddenLayer.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23000000'/><text x='50' y='71' font-size='62' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='500' fill='%23ffffff'>W</text></svg>">
-<link rel="preload" href="fonts/Aeonik-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Aeonik-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-  /* A plain document: what a browser does with bare HTML, set in Aeonik. */
-  @font-face { font-family: "Aeonik"; src: url("fonts/Aeonik-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: "Aeonik"; src: url("fonts/Aeonik-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-
-  html { background: #fff; font-size: 106.25%; -webkit-text-size-adjust: 100%; }
-  body {
-    max-width: 68ch;
-    margin: 0 auto;
-    padding: 56px 20px 96px;
-    background: #fff;
-    color: #000;
-    font-family: "Aeonik", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    line-height: 1.55;
-    overflow-wrap: break-word;
-    -webkit-font-smoothing: antialiased;
-  }
-  h1, h2, h3 { font-weight: 500; line-height: 1.2; }
-  h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
-  h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin: 2.75rem 0 0.75rem; }
-  h3 { font-size: 1rem; margin: 1.75rem 0 0; }
-  h3 + p { margin-top: 0.1rem; }
-  p { margin: 0.5rem 0; }
-  ul { margin: 0.5rem 0; padding-left: 1.25rem; }
-  li { margin: 0.3rem 0; }
-  blockquote { margin: 1.25rem 0 1.25rem 1.25rem; }
-  blockquote p { margin: 0.25rem 0; }
-  a { color: inherit; text-underline-offset: 0.15em; }
-  a:hover { text-decoration-thickness: 2px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will Jedrzejczak | Applied AI for National Security</title>
+  <meta name="description" content="I’m Will Jedrzejczak, a Technical Program Manager at Scale AI in Washington, DC. I deploy and test AI agents and models for defense and intelligence customers.">
+  <meta property="og:title" content="Will Jedrzejczak">
+  <meta property="og:description" content="Applied AI for national security at Scale AI, after internships at the FBI, HiddenLayer, Blue Sky Innovators, AWS and ManTech.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#030407">
+  <link rel="icon" type="image/svg+xml" href="assets/wj.svg">
+  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/horizon.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="earth.js"></script>
+  <script defer src="site.js"></script>
 </head>
 <body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c2 1.7 5 3 9 4v5c0 5-3 8-9 11-6-3-9-6-9-11V6c4-1 7-2.3 9-4Zm-4 9.5 2.8 2.8 5.4-5.4"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5c0-1-.8-2-2-2H5a2 2 0 0 0-2 2v9c0 1.1.9 2 2 2"/></symbol>
+  </svg>
+  <a class="skip" href="#work">Skip to experience</a>
+  <header class="mast">
+    <div class="mast-inner wide">
+      <a class="mark" href="#top" aria-label="Will Jedrzejczak home"><img src="assets/wj.svg" width="53" height="32" alt=""></a>
+      <nav aria-label="Main" id="navigation">
+        <a href="#work">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#education">Education</a>
+        <details class="more">
+          <summary>More <svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <div>
+            <a href="#recognition">Awards</a>
+            <a href="#press">Press and speaking</a>
+            <a href="#words">Recommendations</a>
+            <a href="#contact">Contact</a>
+            <button type="button" class="motion-setting js-only">Reduce motion</button>
+            <button type="button" class="mute" hidden>Turn sound off</button>
+          </div>
+        </details>
+      </nav>
+      <a class="contact-link pill" href="#contact">Get in touch <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+      <button class="menu-button js-only circle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+    </div>
+  </header>
 
-<h1>Will Jedrzejczak</h1>
-<p id="about">Technical Program Manager at Scale AI, in Washington, DC. I work on applied AI for national security, deploying and testing agents and models for defense and intelligence customers.</p>
-<p>Active TS/SCI with Full Scope Polygraph.</p>
-<p id="contact"><a href="mailto:will.jedrzejczak@gmail.com">will.jedrzejczak@gmail.com</a> · <a href="https://www.linkedin.com/in/defend/">LinkedIn</a></p>
+  <main>
+    <div class="opening">
+      <div class="stage">
+        <section id="about" aria-label="Introduction">
+          <div class="planet">
+            <div class="sphere"><canvas id="earth" aria-hidden="true"></canvas></div>
+            <div class="location">
+              <b aria-hidden="true"></b>
+              <span>Washington, DC<time class="dc-time"></time></span>
+            </div>
+          </div>
+          <canvas id="stars" aria-hidden="true"></canvas>
+          <div class="hero-copy frame">
+            <h1><span>Will</span> <span>Jedrzejczak</span></h1>
+            <p>Technical Program Manager at Scale AI<br><span>Applied AI for national security</span></p>
+            <div class="actions">
+              <a class="pill primary" href="#work">View experience <svg aria-hidden="true"><use href="#down"/></svg></a>
+              <a class="arrow-link" href="https://www.linkedin.com/in/defend/">LinkedIn <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+            </div>
+          </div>
+          <div class="hero-base wide">
+            <p><svg aria-hidden="true"><use href="#shield"/></svg> Active TS/SCI with Full Scope Polygraph</p>
+            <div class="instruments js-only">
+              <button class="sound" type="button" aria-pressed="false" title="Ambient sound">
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="sound-state">Sound off</span>
+              </button>
+              <button class="motion circle" type="button" aria-label="Pause motion" title="Pause motion"><span></span></button>
+            </div>
+          </div>
+        </section>
 
-<h2 id="work">Experience</h2>
-<p>I started at 18, and everything before Scale happened while I was still in school.</p>
+        <section class="story" aria-label="Background">
+          <picture>
+            <img src="images/opt/interview.jpg" width="1200" height="900" alt="Will sitting for an interview in a JMU computer lab">
+          </picture>
+          <div class="frame">
+            <div class="story-copy">
+              <h2>I started <br>at 18.</h2>
+              <p>I completed five internships while I was still in school. Now I deploy and test AI agents and models for defense and intelligence customers at Scale AI.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
 
-<h3>Scale AI</h3>
-<p>Technical Program Manager · Washington, DC · 2026 to now</p>
-<p>Scale’s largest contract is the $151B Golden Dome initiative, and I direct one of its core mission areas: developing and deploying cyber effects with a cross-functional team of 50+ engineers. I also lead model testing and evaluation for an Intelligence Community customer, managing the team and delivery end to end.</p>
+    <section id="work" class="paper" aria-labelledby="experience">
+      <div class="frame split">
+        <div class="work-heading">
+          <h2 id="experience">Experience</h2>
+          <div class="stack">
+            <img src="images/opt/commencement-700.jpg" width="700" height="933" loading="lazy" alt="Will on stage at graduation">
+            <img src="images/opt/fbi-director-700.jpg" width="700" height="934" loading="lazy" alt="Will during his FBI internship">
+            <img src="images/opt/scale-offsite-900.jpg" width="900" height="600" loading="lazy" alt="Will with teammates at a Scale AI offsite">
+            <button class="next-photo circle js-only" type="button" aria-label="Show next photo"><svg aria-hidden="true"><use href="#right"/></svg></button>
+            <span class="sr" role="status"></span>
+          </div>
+        </div>
+        <div class="roles">
+          <div class="role-tools js-only"><button type="button" class="all-roles">Expand all</button></div>
+          <details open>
+            <summary>
+              <span><strong>Scale AI</strong><span>Technical Program Manager</span></span>
+              <span class="when">2026 – Present</span>
+            </summary>
+            <div>
+              <p class="place">Washington, DC</p>
+              <p>I direct one of the core mission areas of Golden Dome. I work with a cross-functional team of 50+ engineers to develop and deploy cyber effects. I also lead model testing and evaluation for an Intelligence Community customer, managing the team and delivery end to end.</p>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <span><strong>Federal Bureau of Investigation</strong><span>Software Engineering Intern</span></span>
+              <span class="when">Summer 2026</span>
+            </summary>
+            <div>
+              <p class="place">Cyber Division, Chantilly, Virginia</p>
+              <p>In one summer I built 153 Splunk dashboards ingesting more than a million network packets for the division’s cyber operations. I presented AI-built network simulations directly to the Chief AI Officer and led the FBI’s first Applied Programming Cohort. The work earned me a Certificate of Appreciation.</p>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <span><strong>HiddenLayer</strong><span>Solutions Architect Intern</span></span>
+              <span class="when">2026</span>
+            </summary>
+            <div>
+              <p class="place">Washington, DC</p>
+              <p>During my last semester at JMU, I deployed five air-gapped AI security environments for defense and Intelligence Community customers. I supported federal sales through demos, RFIs and solution architecture. I left with an L6 return offer.</p>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <span><strong>Blue Sky Innovators</strong><span>Software Engineering Intern</span></span>
+              <span class="when">2025 – 2026</span>
+            </summary>
+            <div>
+              <p class="place">Reston, Virginia</p>
+              <p>I led development of a Python pipeline that uses air-gapped LLMs to find flaws in code on GitHub and GitLab. I presented its architecture to GitHub’s CISO and 200+ defense stakeholders. Blue Sky asked me back with a return offer.</p>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <span><strong>Amazon Web Services</strong><span>Software Engineering Intern (National Security)</span></span>
+              <span class="when">2025</span>
+            </summary>
+            <div>
+              <p class="place">Professional Services, Arlington, Virginia</p>
+              <p>My intern project started as one feature. I grew it into a full-stack RAG tool across 40+ AWS services, shipped it in half the projected time and tripled the project’s KPIs. I also taught a company-wide generative AI workshop to 50+ people and came away with a return offer.</p>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <span><strong>ManTech</strong><span>Technical Engineer Intern</span></span>
+              <span class="when">2024 – 2025</span>
+            </summary>
+            <div>
+              <p class="place">Herndon, Virginia</p>
+              <p>My first job, and I was the only freshman on the team. I built an inventory tracking app for the Army under the $850M ALECS program and presented it to the CEO. I was the only summer hire they kept on year-round, and I was promoted twice in under a year.</p>
+            </div>
+          </details>
+          <p class="also">I’ve also worked on network and data engineering for Rockingham County Public Schools, threat intelligence for the Cyber Security Forum Initiative, and engineering at Solvitur Systems. I took part in Deloitte’s DLAMP program.</p>
+        </div>
+      </div>
+    </section>
 
-<h3>Federal Bureau of Investigation</h3>
-<p>Software Engineering Intern · Cyber Division, Chantilly, Virginia · Summer 2026</p>
-<p>In one summer I built 153 Splunk dashboards ingesting more than a million network packets for the division’s cyber operations, and presented AI-built network simulations directly to the Chief AI Officer. I also led the FBI’s first Applied Programming Cohort, and the work earned me a Certificate of Appreciation.</p>
+    <section id="projects" aria-labelledby="project-title">
+      <div class="showcase">
+        <div class="project-heading frame">
+          <h2 id="project-title">Selected projects</h2>
+          <div class="controls rail-controls">
+            <span class="count" aria-hidden="true">01 / 04</span>
+            <button type="button" class="circle prev" aria-label="Previous project"><svg aria-hidden="true"><use href="#right"/></svg></button>
+            <button type="button" class="circle next" aria-label="Next project"><svg aria-hidden="true"><use href="#right"/></svg></button>
+          </div>
+        </div>
+        <a href="#education" class="skip">Skip projects</a>
+        <div class="rail" role="group" aria-label="Project gallery">
+          <article>
+            <div class="art"><img src="assets/uav.svg" width="900" height="600" loading="lazy" alt=""></div>
+            <div class="project-text">
+              <p class="meta">Research · Georgia Tech · 2026</p>
+              <h3>Wireless attack detection for UAV networks</h3>
+              <p>I designed and built a machine learning framework that detects and classifies wireless attacks on drone networks. I started it at JMU and finished it at Georgia Tech.</p>
+            </div>
+          </article>
+          <article>
+            <div class="art"><img src="assets/friends.svg" width="900" height="600" loading="lazy" alt=""></div>
+            <div class="project-text">
+              <p class="meta">Software engineer · Ashburn, Virginia · <span>2025 – 2026</span></p>
+              <h3>Friend(s)</h3>
+              <p>I led engineering for a consumer social app on AWS, from the cloud architecture to the mobile client, and got it to production. That work helped the team secure more than $50,000 in funding.</p>
+            </div>
+          </article>
+          <article>
+            <div class="art"><img src="assets/schools.svg" width="900" height="600" loading="lazy" alt=""></div>
+            <div class="project-text">
+              <p class="meta">Volunteer network engineer · Rockingham County, Virginia · <span>2025 – 2026</span></p>
+              <h3>Rockingham County Public Schools</h3>
+              <p>I rebuilt the district’s telephone allocation system across all 23 schools and helped upgrade the network for more than 11,000 students. My analysis of student testing data was presented to the Governor of Virginia.</p>
+            </div>
+          </article>
+          <article>
+            <div class="art"><img src="assets/music.svg" width="900" height="600" loading="lazy" alt=""></div>
+            <div class="project-text">
+              <p class="meta">Web developer · Harrisonburg, Virginia · <span>2023 – 2024</span></p>
+              <h3>MusicCPR</h3>
+              <p>I helped build a music education platform for underrepresented communities in Python and React. I was the only freshman selected for the team.</p>
+            </div>
+          </article>
+        </div>
+        <div class="rail-progress frame" aria-hidden="true"><span></span></div>
+        <p class="rail-status sr" aria-live="polite"></p>
+      </div>
+    </section>
 
-<h3>HiddenLayer</h3>
-<p>Solutions Architect Intern · Washington, DC · 2026</p>
-<p>During my last semester at JMU, I deployed five air-gapped AI security environments for defense and Intelligence Community customers, and drove federal sales through demos, RFIs and solution architecture. I left with an L6 return offer.</p>
+    <div class="paper academics">
+      <section id="education" class="frame split" aria-labelledby="study">
+        <div>
+          <h2 id="study">Education</h2>
+          <div class="school-photos">
+            <img src="images/_color/georgia-tech.jpg" srcset="images/opt/georgia-tech-700.jpg 700w, images/opt/georgia-tech-1100.jpg 1100w" sizes="(max-width: 800px) 80vw, 34vw" width="1100" height="733" loading="lazy" alt="Will in his cap and gown with a Georgia Tech pennant and two friends">
+            <img src="images/opt/commencement-700.jpg" width="700" height="933" loading="lazy" alt="Will shaking hands on stage at commencement">
+          </div>
+        </div>
+        <div class="degrees">
+          <article>
+            <h3>Georgia Tech</h3>
+            <p class="meta">M.S. Computer Science, Artificial Intelligence<br>In progress · GPA 4.00</p>
+            <p>I’m earning my master’s while working full-time at Scale.</p>
+          </article>
+          <article>
+            <h3>James Madison University</h3>
+            <p class="meta">B.S. Information Technology, Honors College<br>2023 – 2026 · GPA 3.97</p>
+            <p>I graduated a year early, summa cum laude, with the highest GPA in my major. I made the President’s List every semester, founded TechLink, the first IT club at JMU, and was appointed to teach Honors 100.</p>
+          </article>
+          <article>
+            <h3>46 certifications</h3>
+            <p>My certifications include the professional-level AWS Solutions Architect and Generative AI Developer, along with credentials from CompTIA, Google, Microsoft, Anthropic, Cisco and others.</p>
+          </article>
+        </div>
+      </section>
 
-<h3>Blue Sky Innovators</h3>
-<p>Software Engineering Intern · Reston, Virginia · 2025 to 2026</p>
-<p>I led a Python agentic pipeline that uses air-gapped LLMs to find flaws in code on GitHub and GitLab, then presented its architecture to GitHub’s CISO and 200+ defense stakeholders. Blue Sky asked me back with a return offer.</p>
+      <section id="recognition" class="frame split" aria-labelledby="awards">
+        <h2 id="awards">Awards</h2>
+        <ul class="awards">
+          <li>Certificate of Appreciation <span>FBI Cyber Division, August 2026</span></li>
+          <li>Distinguished Graduate <span>James Madison University, 2026</span></li>
+          <li>Outstanding Academics in IT <span>First in GPA within my major</span></li>
+          <li>Outstanding Student in Honors <span>$5,000 award. I presented to the university president and taught Honors coursework.</span></li>
+          <li>Service and Outreach Award <span>For founding the IT Ambassador program as a freshman and serving through graduation, 2026</span></li>
+          <li>Presidential Recognition <span>James Madison University, 2026</span></li>
+        </ul>
+      </section>
+    </div>
 
-<h3>Amazon Web Services</h3>
-<p>Software Engineering Intern (National Security) · Professional Services, Arlington, Virginia · 2025</p>
-<p>My intern project started as one feature. I grew it into a full-stack RAG tool across 40+ AWS services, shipped it in half the projected time and tripled the project’s KPIs. I also taught a company-wide generative AI workshop to 50+ people, and came away with a return offer.</p>
+    <section id="press" aria-labelledby="coverage">
+      <a class="keynote" href="https://www.youtube.com/watch?v=xG6l3lZcciA">
+        <img src="images/opt/keynote.jpg" width="1200" height="900" loading="lazy" alt="Will speaking at the lectern">
+        <div class="frame">
+          <h2 id="coverage">Press and<br> speaking</h2>
+          <span class="watch"><span class="circle"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4 20 12 6 20Z"/></svg></span>
+            <span>Stewardship Luncheon keynote<small>Only solo student speaker, 2026</small></span>
+          </span>
+        </div>
+      </a>
+      <div class="press-links frame">
+        <a href="https://www.linkedin.com/in/cloudwithraj/"><span>Cloud with Raj, 2026</span>How I Cracked AWS, FBI, Scale AI as a Fresher <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+        <a href="https://rocktownnow.com/news/218812-jmu-student-helps-keep-rockingham-county-schools-connected-and-secure/"><span>RockTown Now, 2026</span>Keeping Rockingham County schools connected and secure <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+        <a href="https://www.jmu.edu/admissions/explore/profiles/jedrzejczak-will-26.shtml"><span>JMU Admissions, 2026</span>On graduating early <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+      </div>
+    </section>
 
-<h3>ManTech</h3>
-<p>Technical Engineer Intern · Herndon, Virginia · 2024 to 2025</p>
-<p>My first job, and I was the only freshman on the team. I built an inventory tracking app for the Army under the $850M ALECS program and presented it to the CEO. I was the only summer hire they kept on year-round, and I was promoted twice in under a year.</p>
+    <section class="frame" id="words" aria-labelledby="recommendations">
+      <div class="quote-head">
+        <h2 id="recommendations">What people say</h2>
+        <div class="controls js-only">
+          <button class="circle prev" type="button" aria-label="Previous recommendation"><svg aria-hidden="true"><use href="#right"/></svg></button>
+          <button class="circle next" type="button" aria-label="Next recommendation"><svg aria-hidden="true"><use href="#right"/></svg></button>
+        </div>
+      </div>
+      <div class="quotes" aria-live="polite">
+        <blockquote>
+          <p>“William’s trajectory is going to the moon. He never asks for shortcuts, only for context that accelerates his own learning. That combination of initiative and humility is rare even among seasoned consultants.”</p>
+          <footer>Adam Bluhm <span>Principal AI Security Architect at HiddenLayer</span></footer>
+        </blockquote>
+        <blockquote>
+          <p>“Without question, one of the most promising young professionals I’ve come across. He doesn’t just execute. He engages. He’s not chasing titles. He’s doing the work.”</p>
+          <footer>Troy L. Edwards Jr. <span>Engagement Manager at AWS</span></footer>
+        </blockquote>
+        <blockquote>
+          <p>“Will is a rare breed. The first one in and the last to leave, not to clock hours, but because he’s genuinely obsessed with the pursuit of excellence.”</p>
+          <footer>Cole W. <span>Business Owner and Cybersecurity Researcher</span></footer>
+        </blockquote>
+      </div>
+    </section>
+  </main>
 
-<p>Also: network and data engineering for Rockingham County Public Schools, threat intelligence for the Cyber Security Forum Initiative, engineering at Solvitur Systems, and Deloitte’s DLAMP program.</p>
-
-<h2 id="education">Education</h2>
-
-<h3>Georgia Tech</h3>
-<p>M.S. Computer Science, specializing in artificial intelligence · In progress · GPA 4.00</p>
-<p>I’m earning it while working full-time at Scale.</p>
-
-<h3>James Madison University</h3>
-<p>B.S. Information Technology, Honors College · 2023 to 2026 · GPA 3.97</p>
-<p>I graduated a year early, summa cum laude, with the highest GPA in my major, and made the President’s List every semester. I also founded TechLink, the first IT club at JMU, and was appointed to teach Honors 100, a role usually reserved for senior educators.</p>
-
-<p>I’ve earned 46 certifications from AWS, CompTIA, Google, Microsoft, Anthropic, Cisco and others, including the professional-level AWS Solutions Architect and Generative AI Developer.</p>
-
-<h2 id="projects">Projects</h2>
-
-<h3>Wireless attack detection for UAV networks</h3>
-<p>Research · Georgia Tech · 2026</p>
-<p>I designed and built an end-to-end machine learning framework that detects and classifies wireless attacks on drone networks. I started it at JMU and finished it at Georgia Tech.</p>
-
-<h3>Friend(s)</h3>
-<p>Software engineer · Ashburn, Virginia · 2025 to 2026</p>
-<p>I led engineering for a consumer social app on AWS, from the cloud architecture to the mobile client, and got it to production. That work helped the team secure more than $50,000 in funding.</p>
-
-<h3>Rockingham County Public Schools</h3>
-<p>Network engineer, volunteer · Rockingham County, Virginia · 2025 to 2026</p>
-<p>I rebuilt the district’s telephone allocation system across all 23 schools and helped upgrade the network for more than 11,000 students. My analysis of student testing data was presented to the Governor of Virginia.</p>
-
-<h3>MusicCPR</h3>
-<p>Web developer · Harrisonburg, Virginia · 2023 to 2024</p>
-<p>I helped build a music education platform for underrepresented communities in Python and React, and was the only freshman selected for the team.</p>
-
-<h2 id="recognition">Awards</h2>
-<ul>
-  <li>Certificate of Appreciation, FBI, August 2026. For contributions making a significant impact on its Cyber Division.</li>
-  <li>Distinguished Graduate, James Madison University, 2026.</li>
-  <li>Outstanding Academics in IT. First in GPA within my major, graduating a year early.</li>
-  <li>Outstanding Student in Honors ($5,000). Presented to the university president, and taught Honors coursework.</li>
-  <li>Service and Outreach Award, 2026. For founding the IT Ambassador program as a freshman and serving through graduation.</li>
-  <li>Presidential Recognition, James Madison University, 2026.</li>
-</ul>
-
-<h2 id="press">Press and speaking</h2>
-<ul>
-  <li><a href="https://www.linkedin.com/in/cloudwithraj/">How I Cracked AWS, FBI, Scale AI as a Fresher</a>. Cloud with Raj, 2026.</li>
-  <li><a href="https://rocktownnow.com/news/218812-jmu-student-helps-keep-rockingham-county-schools-connected-and-secure/">Keeping Rockingham County schools connected and secure</a>. RockTown Now, 2026.</li>
-  <li><a href="https://www.youtube.com/watch?v=xG6l3lZcciA">Stewardship Luncheon keynote</a>. The only solo student speaker, 2026.</li>
-  <li><a href="https://www.jmu.edu/admissions/explore/profiles/jedrzejczak-will-26.shtml">On graduating early</a>. JMU Admissions, 2026.</li>
-</ul>
-
-<h2 id="words">What people say</h2>
-<blockquote>
-  <p>“William’s trajectory is going to the moon. He never asks for shortcuts, only for context that accelerates his own learning. That combination of initiative and humility is rare even among seasoned consultants.”</p>
-  <p>— Adam Bluhm, Principal AI Security Architect at HiddenLayer</p>
-</blockquote>
-<blockquote>
-  <p>“Without question, one of the most promising young professionals I’ve come across. He doesn’t just execute. He engages. He’s not chasing titles. He’s doing the work.”</p>
-  <p>— Troy L. Edwards Jr., Engagement Manager at AWS</p>
-</blockquote>
-<blockquote>
-  <p>“Will is a rare breed. The first one in and the last to leave, not to clock hours, but because he’s genuinely obsessed with the pursuit of excellence.”</p>
-  <p>— Cole W., Business Owner and Cybersecurity Researcher</p>
-</blockquote>
-
+  <footer id="contact">
+    <div class="frame">
+      <img src="images/opt/portrait-400.jpg" width="400" height="500" alt="Will Jedrzejczak" loading="lazy">
+      <h2>Get in touch</h2>
+      <div class="email">
+        <a href="mailto:will.jedrzejczak@gmail.com">will.jedrzejczak@gmail.com</a>
+        <button type="button" class="copy js-only circle" aria-label="Copy email address"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        <span role="status"></span>
+      </div>
+      <a class="arrow-link" href="https://www.linkedin.com/in/defend/">LinkedIn <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+    </div>
+    <div class="end wide">
+      <span>Will Jedrzejczak</span>
+      <a href="#top">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </footer>
 </body>
 </html>
