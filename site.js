@@ -34,8 +34,8 @@
   const geometry = new Map();
   const swatches = ['#133c67', '#6c3115', '#155446', '#4d2160'];
   let enhanced = false, pinned = false, rolling = false, pending = 0, current = -1;
-  let stageH, railH, stride, viewH, viewW, navH, activeLink;
-  let measureNeeded = true, lastEntry, lastPos, lastHeroY, lastStarSize;
+  let stageH, railH, viewH, viewW, navH, activeLink;
+  let measureNeeded = true, lastStarSize;
   stack.at(-1).classList.add('front');
   root.classList.add('js');
 
@@ -89,8 +89,6 @@
     navH = mast.offsetHeight;
     stageH = stage.clientHeight;
     railH = projects.offsetHeight - showcase.offsetHeight;
-    stride = slides[0].offsetWidth + Math.min(72,viewW*.04);
-    lastPos = lastEntry = lastHeroY = undefined;
     measureNeeded = false;
   }
   function invalidate() {
@@ -98,6 +96,8 @@
     queue();
   }
   function layout() {
+    for (const anim of animations) anim.cancel();
+    animations.length = manual.length = 0;
     viewH = viewport.clientHeight;
     viewW = viewport.clientWidth;
     const fits = enhanced && viewH >= 650 && viewW >= 340;
@@ -113,13 +113,7 @@
       pinned = false;
       root.classList.remove('pinned');
     }
-    if (!pinned) {
-      for (const el of [first,last,tagline,actions,base,stars,planet,marker,story,storyCopy,storyImg]) {
-        el.removeAttribute('style');
-      }
-      actions.inert = motion.inert = false;
-      root.classList.remove('past-opening');
-    }
+    if (!pinned) actions.inert = motion.inert = false;
     if (rolling) {
       const height = Math.max(...captions.map(el => el.offsetHeight));
       rail.style.setProperty('--text-h', height+'px');
@@ -128,70 +122,115 @@
         root.classList.remove('rolling');
       }
     }
-    if (!rolling) {
-      for (const el of [...slides,...slideArt,...captions,showcase,heading,bar]) el.removeAttribute('style');
-    }
+    if (pinned) openingSequence();
+    if (rolling) projectSequence();
     drawStars();
     current = -1;
     measureNeeded = true;
     queue();
   }
 
-  function move(node, transform, opacity) {
-    if (node.style.transform !== transform) node.style.transform = transform;
-    if (opacity !== undefined) node.style.opacity = opacity;
+  function move(node, transform) {
+    node.style.transform = transform;
   }
 
-  function hero(y) {
-    if (!pinned) return;
-    const {height} = geometry.get(opening);
-    const position = Math.min(height, Math.max(0,y));
-    if (lastHeroY === position) return;
-    lastHeroY = position;
-    root.classList.toggle('past-opening', position === height);
-    const progress = clamp(position/(height-stageH));
-    const leave = step(0,.49,progress), pan = step(0,.9,progress);
-    const photo = step(.17,.83,progress), words = step(.53,.87,progress);
-    const release = step(height-stageH,height,position);
-
-    // Pan and rotate a pre-rendered Earth. The star field has its own depth.
-    move(first, `translate3d(${-44*leave}vw,${-27*leave}svh,0) rotate(${-7*leave}deg)`, 1-step(.13,.46,progress));
-    move(last, `translate3d(${36*leave}vw,${-10*leave}svh,0) scale(${1+leave*.52})`,1-step(.12,.4,progress));
-    move(tagline, `translate3d(0,${leave*13}svh,0)`,1-step(.03,.31,progress));
-    move(actions, `translate3d(0,${leave*19}svh,0)`,1-step(.02,.29,progress));
-    move(base, `translate3d(0,${leave*15}svh,0)`,1-step(0,.21,progress));
-    move(stars,`translateY(${-pan*10}%) scale(${1+pan*.15})`,1-photo);
-    move(planet,`translate3d(${-pan*21}vw,${-pan*16}svh,0) rotate(${-pan*27}deg) scale(${1+.88*pan})`,1-step(.73,.83,progress));
-    marker.style.opacity = 1-step(.01,.22,progress);
-    if (actions.inert !== (progress > .24)) actions.inert = progress > .24;
-    if (motion.inert !== (progress > .18)) motion.inert = progress > .18;
-    story.style.pointerEvents = progress < .8 ? 'none' : '';
-    const t = 1-photo;
-    move(story, `translate3d(${-32*t}vw,${106*t}svh,${-580*t}px) rotateZ(${-16*t}deg) rotateY(${28*t}deg) scale(${1-.58*t})`);
-    move(storyImg, `translateY(${release*9}%) scale(${1+(.24*t)+release*.18})`);
-    move(storyCopy, `translate3d(${(1-words)*32}%,${(1-words)*56+release*28}%,0)`,words);
+  // Hand both pinned sequences to the browser. The browser can sample the same
+  // scroll offset as its sticky layers, without waiting for a JS event per frame.
+  // Older engines scrub the same keyframes using the cached section geometry.
+  const animations = [];
+  const manual = [];
+  function scene(subject, rangeStart, rangeEnd, progress) {
+    const native = typeof ViewTimeline === 'function' && CSS.supports('animation-range: contain 0px contain 1px');
+    const timeline = native && new ViewTimeline({subject, axis:'block', inset:'0px'});
+    return (element, frames) => {
+      // Hold partial sequences at both ends instead of interpolating back
+      // to the unanimated style outside their explicit keyframes.
+      if (frames[0].offset > 0) frames.unshift({...frames[0], offset:0});
+      if (frames.at(-1).offset < 1) frames.push({...frames.at(-1), offset:1});
+      const timing = native
+        ? {timeline, rangeStart, rangeEnd}
+        : {duration: 1000};
+      const animation = element.animate(frames, {...timing, fill:'both'});
+      animations.push(animation);
+      if (!native) {
+        animation.pause();
+        let previous;
+        manual.push(y => {
+          const time = 1000 * clamp(progress(y));
+          if (time !== previous) animation.currentTime = time;
+          previous = time;
+        });
+      }
+    };
   }
 
-  function paintRail(top) {
-    const entered = step(viewH,0,top);
-    const pos = panelPosition(-top/railH);
-    if (entered === lastEntry && pos === lastPos) return;
-    if (entered !== lastEntry) {
-      // Clear the transform at rest so the sticky panel retains native focus behavior.
-      showcase.style.transform = entered === 1 ? '' : `scale(${.82+.18*entered})`;
-      move(heading, `translateX(${(entered-1)*53}vw)`);
-      lastEntry = entered;
+  function openingSequence() {
+    // Match the sticky travel in CSS pixels even when mobile toolbars retract.
+    const distance = opening.offsetHeight - stage.clientHeight;
+    const end = 'contain '+distance+'px';
+    const pin = scene(opening, 'contain 0%', end, y => y/distance);
+    const release = scene(opening, end, 'exit 100%', y => (y-distance)/stageH);
+    const out = 'cubic-bezier(.36,.24,.58,1)';
+    const sweep = 'cubic-bezier(.37,.04,.44,1)';
+    function depart(target, transform, end) {
+      pin(target, [
+        {transform:'none', opacity:1, easing:out, offset:0},
+        {transform, opacity:0, offset:end}
+      ]);
     }
-    lastPos = pos;
-    slides.forEach((el,i)=>{
-      const offset = i - pos;
-      const side = Math.min(Math.abs(offset),1.4);
-      const x = offset * stride, lift = (1-entered)*32;
-      move(el, `translate3d(${x}px,${side*8+lift}%,${-side*185}px) rotateY(${offset*-19}deg) rotateZ(${offset*8 + (1-entered)*13}deg)`,1-.51*step(.32,1.15,side));
-      move(captions[i],`translateY(${side*12}px)`,1-step(.21,.62,side));
+    depart(first, 'translate(-44vw,-27svh) rotate(-7deg)', .46);
+    depart(last, 'translate(36vw,-10svh) scale(1.52)', .43);
+    depart(tagline, 'translateY(13svh)', .31);
+    depart(actions, 'translateY(19svh)', .29);
+    depart(base, 'translateY(15svh)', .21);
+    pin(marker, [{opacity:1,offset:0},{opacity:0,offset:.2}]);
+    pin(stars, [{opacity:1,offset:0},{opacity:0,offset:.36}]);
+    pin(planet, [
+      {transform:'none', easing:out, offset:0},
+      {transform:'translate(-21vw,-16svh) scale(1.76)', offset:.84}
+    ]);
+    pin(story, [
+      {transform:'translate(-32vw,108svh) rotate(-16deg) skewY(6deg) scale(.42)', offset:.12, easing:sweep},
+      {transform:'none', offset:.94}
+    ]);
+    pin(storyCopy, [
+      {transform:'translate(32%,56%)', opacity:0, offset:.54, easing:sweep},
+      {transform:'none', opacity:1, offset:1}
+    ]);
+    release(storyImg, [{transform:'none'}, {transform:'translateY(11%)'}]);
+  }
+
+  function projectSequence() {
+    const stride = slides[0].offsetWidth + Math.min(72,viewW*.04);
+    const start = () => geometry.get(projects).top;
+    const distance = projects.offsetHeight - showcase.offsetHeight;
+    const enter = scene(projects, 'entry 0%', 'entry 100%', y => 1+(y-start())/viewH);
+    const pin = scene(projects, 'contain 0%', 'contain '+distance+'px', y => (y-start())/distance);
+    const smooth = 'cubic-bezier(.33,.17,.67,.83)';
+    enter(rail, [{transform:'translateY(18%) rotate(9deg)', easing:smooth}, {transform:'none'}]);
+    enter(heading, [{transform:'translateX(-53vw)', easing:smooth}, {transform:'none'}]);
+    const stops = slides.map((_,i) => i);
+    // Ease through each card with non-zero velocity, even at the centers.
+    // A wheel tick always moves the gallery, including when reversing direction.
+    const track = (target, frame) => pin(target, stops.map(i => ({...frame(i), easing:smooth})));
+    slides.forEach((el,i) => {
+      track(el, n => {
+        const distance = i-n;
+        const side = Math.min(Math.abs(distance), 1);
+        return {transform: `translate(${distance*stride}px,${side*8}%) rotate(${distance*8}deg) skewY(${-distance*2}deg) scale(${1-side*.11})`};
+      });
+      track(slideArt[i], n => ({opacity: n===i ? 1 : .52}));
+      pin(captions[i], stops.map(n => ({
+        opacity:n===i ? 1 : 0,
+        transform:n===i ? 'translateY(0)' : 'translateY(15px)',
+        easing:n===i ? 'cubic-bezier(.32,0,.21,1)' : 'cubic-bezier(.79,0,.68,1)'
+      })));
     });
-    bar.style.transform = 'scaleX('+((pos+1)/slides.length)+')';
-    const index = Math.round(pos);
+    track(bar, i => ({transform:'scaleX('+((i+1)/slides.length)+')'}));
+  }
+
+  function updateProject(top) {
+    const index = Math.round(clamp(-top/railH)*(slides.length-1));
     if (index===current) return;
     current = index;
     showcase.style.setProperty('--glow', swatches[index]);
@@ -199,13 +238,6 @@
     status.textContent = 'Project '+(index+1)+' of '+slides.length+'. '+one('h3',slides[index]).textContent;
     back.setAttribute('aria-disabled',String(index===0));
     forward.setAttribute('aria-disabled',String(index===slides.length-1));
-  }
-
-  // The rail advances with native scrolling, with a short hold on each project.
-  function panelPosition(fraction) {
-    const raw = clamp(fraction)*(slides.length-1);
-    const start = Math.floor(raw);
-    return start + step(.17,.83,raw-start);
   }
 
   function paint() {
@@ -224,9 +256,15 @@
       activeLink = selected;
     }
     if (!enhanced) return;
-    hero(y);
+    for (const scrub of manual) scrub(y);
+    if (pinned) {
+      const {height} = geometry.get(opening);
+      const progress = y/(height-stageH);
+      if (actions.inert !== (progress > .24)) actions.inert = progress > .24;
+      if (motion.inert !== (progress > .18)) motion.inert = progress > .18;
+    }
     const gallery = geometry.get(projects);
-    if (rolling && visible(gallery)) paintRail(gallery.top-y);
+    if (rolling && visible(gallery)) updateProject(gallery.top-y);
 
     const jobs = geometry.get(work);
     if (visible(jobs)) {
@@ -236,7 +274,7 @@
         const side = i-1;
         const spin = [-11-12*fan,9+12*fan,-5+9*fan][i];
         move(img,`translate3d(${(1-p)*side*65 + [-8-14*fan, 6+14*fan,0][i]}%,${(1-p)*(48+14*i)-fan*(i===2?-8:14)}%,0)
-          rotate(${spin + (1-p)*side*20}deg) rotateY(${(1-p)*side*35}deg)`);
+          rotate(${spin + (1-p)*side*20}deg) scaleX(${1-(1-p)*Math.abs(side)*.16})`);
       });
     }
     const study = geometry.get(school);

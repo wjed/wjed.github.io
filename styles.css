@@ -155,11 +155,11 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .story-copy {width: 41%; margin-left: auto}
 .story h2 {font-size: min(9vw,15svh); line-height: .97; letter-spacing: -.042em}
 .story p {font-size: clamp(1.05rem,1.68vw,1.75rem); margin-top: 2rem; max-width: 32ch; line-height: 1.46}
-.pinned .opening {height: 243svh}
-.pinned .stage {position: sticky; top: 0; height: 100svh; perspective: 1400px}
+.pinned .opening {height: 224svh}
+.pinned .stage {position: sticky; top: 0; height: 100svh}
 .pinned :is(#about,.story) {position: absolute; inset: 0; min-height: 0}
-.pinned .story {transform-origin: 55% 50%}
-.pinned:not(.past-opening) :is(.planet, .story, .story img) {will-change: transform}
+.pinned .story {top: var(--header); transform-origin: 55% 50%}
+.pinned .story picture {top: 0}
 .pinned .story-copy {transform-origin: left}
 
 /* Paper sections */
@@ -168,9 +168,9 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 #work, .academics {border-radius: clamp(24px,4vw,72px) clamp(24px,4vw,72px) 0 0; margin-top: -5svh}
 .split {display: grid; grid-template-columns: minmax(0, .77fr) minmax(0, 1.23fr); column-gap: 8%; align-items: start}
 .work-heading {position: sticky; top: calc(var(--header) + 3.25rem)}
-.stack, .school-photos {position: relative; width: 90%; perspective: 1200px}
+.stack, .school-photos {position: relative; width: 90%}
 .stack {margin: 25% auto 12%; aspect-ratio: 1.16}
-.stack img,.school-photos img {border-radius: 15px; box-shadow: 0 12px 35px #1715172b; position: absolute}
+.stack img,.school-photos img {border-radius: 15px; box-shadow: 0 8px 20px #17151726; position: absolute}
 .stack img {width: 78%; height: 94%; top: 0; left: 14%; transform-origin: 50% 85%}
 .stack img:first-child {transform: rotate(-14deg) translateX(-11%)}
 .stack img:nth-child(2) {transform: rotate(12deg) translate(4%,-5%)}
@@ -229,7 +229,6 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .rail-controls, .rail-progress {display: none}
 .rolling #projects {height: 395svh}
 .rolling .showcase {
-  transform-origin: 50% 0;
   position: sticky; top: 0; height: 100svh;
   padding-block: calc(var(--header) + 2svh) 8svh;
   isolation: isolate;
@@ -245,15 +244,15 @@ html:not(.enhanced) .motion span {border: 7px solid transparent; border-right: 0
 .rolling .rail-controls {display: flex}
 .rolling .rail {
   flex: 1; margin: 0; position: relative; display: flex;
-  justify-content: center; perspective: 1800px; perspective-origin: center 38%;
+  justify-content: center;
 }
 .rolling .rail article {
   position: absolute; width: min(55%,88svh,1040px); height: 100%;
   display: flex; flex-direction: column;
-  transform-origin: center 36%; backface-visibility: hidden;
-  will-change: transform, opacity;
+  transform-origin: center 36%;
 }
-.rolling .art {flex: 1; min-height: 0; border-radius: clamp(10px,1.4vw,28px); box-shadow: 0 12px 28px #0003}
+.rolling .art {flex: 1; min-height: 0; border-radius: 0; background: transparent}
+.rolling .art img {border-radius: clamp(10px,1.4vw,28px)}
 .rolling .project-text {margin-top: 2.6svh; min-height: var(--text-h)}
 .rolling .project-text h3 {font-size: clamp(1.4rem,min(2.5vw,3.75svh),2.85rem); margin: .33em 0}
 .rolling .project-text p:not(.meta) {font-size: clamp(1rem, min(1.31vw,2svh),1.35rem); line-height: 1.45}
